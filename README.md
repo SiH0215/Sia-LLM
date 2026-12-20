@@ -1,3 +1,10 @@
+# 상세 문서
+
+- [기능 구현](docs/FEATURES.md) · 기분 및 관계 갱신 규칙, 대화·자기 기억
+- [모델과 학습](docs/TRAINING.md) · Qwen 실험, Gemma QLoRA, 종결어미 보정
+- [실행 환경](docs/SETUP.md) · GGUF 배치, 임베딩, 학습 및 테스트
+- [개발일지](dev-notes/DEV_LOG.md) · 모델 선정부터 대화 기억과 기분·관계 기능을 추가하기까지
+
 # 엘 시아 · 로컬 LLM 컴패니언
 
 엘 시아는 PC에서 실행하는 한국어 대화 챗봇입니다. 과거에 나눈 이야기를 기억하고, 현재 자신의 기분과 사용자와의 관계에 따라 말투와 장난의 수위를 조절합니다.
@@ -70,10 +77,3 @@ python el_sia.py
 | [gemma/](gemma/) · [model/](model/) | Gemma 다운로드·학습 코드와 선별 한국어 대화 데이터 |
 | [tests/](tests/) | 지표·대화 맥락·기억 복구 테스트 |
 | [docs/](docs/) · [dev-notes/](dev-notes/) | 기능 설명, 실행 방법, 개발 과정 |
-
-## 상세 문서
-
-- [기능 구현](docs/FEATURES.md) · 기분 및 관계 갱신 규칙, 대화·자기 기억
-- [모델과 학습](docs/TRAINING.md) · Qwen 실험, Gemma QLoRA, 종결어미 보정
-- [실행 환경](docs/SETUP.md) · GGUF 배치, 임베딩, 학습 및 테스트
-- [개발일지](dev-notes/DEV_LOG.md) · 모델 선정부터 대화 기억과 기분·관계 기능을 추가하기까지
