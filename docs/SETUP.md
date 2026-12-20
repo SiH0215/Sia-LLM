@@ -2,22 +2,22 @@
 
 ## 로컬 대화
 
-Windows PowerShell에서 Python 환경과 의존성을 준비하고 Gemma GGUF를 다운로드합니다.
+Windows PowerShell로 저장소 폴더를 열고, 필요한 Python 패키지와 Gemma 모델을 받습니다.
 
 ```powershell
 python -m pip install -r requirements.txt
 python gemma/download.py
 ```
 
-| 파일 | 배치 경로 |
+| 파일 | 넣을 위치 |
 |---|---|
 | llama.cpp 서버 실행기와 동봉 DLL | `.cache/llama.cpp-b12977/` |
 | Gemma 4 12B IT QAT Q4_0 GGUF | `gemma/models/gemma-4-12B-it-qat-q4_0-gguf/` |
 | GGUF로 변환된 시아 LoRA 어댑터 | `gemma/sia-curated-50-lora/adapter.gguf` |
 
-서버는 루프백 주소 `127.0.0.1`에 바인딩됩니다. 실행기의 기본 설정은 Vulkan 장치 `Vulkan1`입니다. 장치 이름을 맞추려면 [gemma.py](../sia_module/gemma.py)를 확인하세요.
+모델 서버는 PC 내부 주소 `127.0.0.1`에서 실행됩니다. 기본 GPU 설정은 `Vulkan1`입니다. 다른 장치를 쓰려면 `--device` 값을 바꿉니다. [gemma.py](../sia_module/gemma.py)
 
-사용자 관련 장기 기억과 과거 대화 검색을 쓰려면 로컬 임베딩 스냅샷을 준비합니다.
+장기 기억과 과거 대화 검색을 쓰려면 임베딩 모델도 받은 뒤 시아를 실행합니다.
 
 ```powershell
 python -c "from huggingface_hub import snapshot_download; snapshot_download('intfloat/multilingual-e5-small', cache_dir='.cache/embeddings')"
@@ -26,16 +26,16 @@ python el_sia.py
 
 | 실행 명령 | 동작 |
 |---|---|
-| `python el_sia.py` | 기본 Gemma와 장기 기억, 관계 지표를 사용하는 텍스트 대화 |
-| `python el_sia.py --lora` | 준비된 시아 LoRA GGUF까지 적용한 대화 |
+| `python el_sia.py` | 기본 Gemma로 대화. 장기 기억과 관계지표 사용 |
+| `python el_sia.py --lora` | 시아의 말투를 학습한 LoRA 어댑터를 적용해 대화 |
 | `python el_sia.py --no-memory` | 장기 기억과 관계 분석을 끈 대화 |
-| `python el_sia.py --thoughts` | 모델을 띄우지 않고 시아의 생각 변화 이력 조회 |
+| `python el_sia.py --thoughts` | 모델 실행 없이 시아가 전에 어떤 생각을 했는지 조회 |
 
-입력창에서 `reset`은 현재 문맥을 초기화하고 `exit`는 세션을 종료합니다. 대화 원문과 상태가 담긴 `memory_DB/`는 실행 중 로컬에 생성됩니다.
+대화 중에 `reset`을 입력하면 현재 세션에서 참고하던 대화 내용을 비웁니다. `exit`를 입력하면 세션을 끝냅니다. 대화 원문과 상태는 PC의 `memory_DB/` 폴더에 저장됩니다.
 
 ## 학습
 
-CUDA와 BF16을 지원하는 GPU, 해당 GPU에 맞는 CUDA 지원 PyTorch 환경이 필요합니다. 학습 스크립트는 PEFT 어댑터를 저장하며 llama.cpp에서 적용할 때는 별도로 준비한 GGUF 어댑터를 사용합니다.
+학습에는 CUDA와 BF16을 지원하는 GPU와 CUDA용 PyTorch가 필요합니다. 학습 결과는 PEFT 어댑터로 저장됩니다. llama.cpp에 적용하려면 어댑터를 GGUF로 변환해 위 표의 위치에 둡니다.
 
 ```powershell
 python gemma/train.py --check-data
@@ -48,4 +48,4 @@ python gemma/train.py --output-dir gemma/sia-curated-50-lora
 python -m unittest discover -s tests
 ```
 
-테스트는 기분 변화, 과거 대화 처리, 기억 복구, 시간 문맥 등 Python 로직을 확인합니다.
+기분지표 갱신, 과거 대화 검색, 기억 복구, 시간대별 응답 규칙을 확인하는 테스트입니다.
