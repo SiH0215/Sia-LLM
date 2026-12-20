@@ -30,7 +30,7 @@ def generate_opening(conversation):
         scores = conversation.relationship.scores
         levels = ", ".join(f"{name} {score:.1f}" for name, score in
                            zip(("친밀도", "신뢰도", "호감도", "유대감"), scores))
-        prompt += f"\n내부 관계지표(100점 기준): {levels}. " + guidance(scores)
+        prompt += f"\n내부 관계지표(-100~+100, 0 중립): {levels}. " + guidance(scores)
     prompt += (
         "\n지금은 첫인사 차례다. 친밀도는 장난의 정도, 신뢰도는 솔직함, "
         "호감도는 반가움, 유대감은 익숙함에 반영해. 지표나 숫자를 말하지 마. "

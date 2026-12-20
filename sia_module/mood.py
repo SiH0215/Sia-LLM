@@ -5,7 +5,9 @@ from typing import NamedTuple
 
 from .database import saved_state
 
-BASE = (0., 50., 70.)
+BASE = (0., 0., 0.)
+# Preserve the old SQLite coordinate system, including existing snapshots.
+STORAGE_OFFSETS = (0., 50., 70.)
 TAGS = {
     "pleased": (2, 1, 1), "excited": (4, 5, -1), "sad": (-1, -1, 0),
     "angry": (-3, 3, -2), "shame": (1, 2, -1), "surprised": (0, 3, -1),
@@ -16,6 +18,8 @@ EVENTS = {
     "shared": (3, 1, 2), "promise": (2, 0, 2), "deceit": (-4, 1, -4),
     "hostile": (-5, 2, -4), "praise": (4, 1, 2), "concern": (0, -3, 2),
     "conflict": (-4, 3, -4),
+    "accord": (2, 1, 1), "insight": (3, 2, 1), "respect": (2, 0, 3),
+    "clash": (-2, 2, -2),
 }
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS mood_state(
@@ -41,8 +45,8 @@ class Mood(NamedTuple):
         return Mood(now, values, trend, self.tag, self.streak if seconds < 600 else 0)
 
     def shift(self, delta, scale=1.):
-        values = tuple(min(100., max(low, v + scale*d))
-                       for low, v, d in zip((-100., 0., 0.), self.values, delta))
+        values = tuple(min(100., max(-100., v + scale*d))
+                       for v, d in zip(self.values, delta))
         trend = tuple(d + new - old for d, new, old in zip(self.trend, values, self.values))
         return self._replace(values=values, trend=trend)
 
@@ -56,17 +60,21 @@ class Mood(NamedTuple):
         parts = [f"{name} {v:.1f}({d:+.1f})" for name,v,d in
                  zip(("쾌감도", "활성도", "안정도"), state.values, state.trend)]
         return ("\n내적 상태: " + ", ".join(parts) +
-                ". 괄호는 최근 변화. 쾌감도 -100~100 불쾌→즐거움, 나머지 0~100 차분→활발, 예민→안정. "
+                ". 괄호는 최근 변화. 모두 -100~+100, 0은 중립. 순서대로 불쾌→즐거움, 차분→활발, 예민→안정. "
                 "대화 맥락을 우선하고 말투와 장난 강도에 은근히 반영해. 수치는 말하지 마.")
 
     def save(self, db):
+        stored = tuple(v + offset for v, offset in zip(self.values, STORAGE_OFFSETS))
         db.execute("INSERT OR REPLACE INTO mood_state VALUES(1,?,?,?,?,?,?,?,?,?)",
-                   (self.updated, *self.values, *self.trend, self.tag, self.streak))
+                   (self.updated, *stored, *self.trend, self.tag, self.streak))
 
 
 def current(db):
     row = db.execute("SELECT updated,v,a,s,dv,da,ds,tag,streak FROM mood_state").fetchone()
-    return Mood(row[0],row[1:4],row[4:7],row[7],row[8]) if row else Mood()
+    if not row:
+        return Mood()
+    values = tuple(round(v - offset, 10) for v, offset in zip(row[1:4], STORAGE_OFFSETS))
+    return Mood(row[0], values, row[4:7], row[7], row[8])
 
 
 def saved_mood(path):

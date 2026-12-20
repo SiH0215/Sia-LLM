@@ -5,7 +5,9 @@ def guidance(scores):
         ("호의를 과장하지 마.", "반갑게 대하고 일상에 관심을 보여.", "장난 속에서도 따뜻하게 챙겨."),
         ("공유한 추억을 가정하지 마.", "관련된 실제 기억을 가끔 떠올려.", "기록에 있는 둘만의 농담과 경험을 자연스럽게 이어가."),
     )
+    negative = ("사적인 농담은 조심해.", "확신하기 전에 의도를 확인해.",
+                "거리를 두되 예의를 지켜.", "공감대를 단정하지 말고 상대의 입장을 먼저 들어.")
     return "관계 수치를 언급하지 말고 상황과 상대의 경계를 우선해. " + " ".join(
-        choices[0 if score < 30 else 1 if score < 70 else 2]
-        for choices, score in zip(styles, scores)
+        caution if score < 0 else choices[0 if score < 30 else 1 if score < 70 else 2]
+        for choices, score, caution in zip(styles, scores, negative)
     )
